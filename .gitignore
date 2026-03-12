@@ -1,0 +1,7 @@
+libcuddle.a
+data.csv
+*.o
+vgcore
+unit-test*
+unit_test*
+*.a
