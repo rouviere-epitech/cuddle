@@ -2,29 +2,44 @@
 ## EPITECH PROJECT, 2026
 ## Makefile
 ## File description:
-## Makefile for the cuddle project
+## Makefile for cuddle project
 ##
-CC = epiclang
-CFLAGS = -W -Wall -Wextra -Iinclude -g3
 
-NAME = cuddle
-SRC = $(shell find src -name "*.c")
-OBJ = $(SRC:.c=.o)
+CC = epiclang
+CFLAGS = -Iinclude -W -Wall -Werror -Wextra
+AR = ar rcs
+RM = rm -f
+
+NAME = libcuddle.a
+
+SRC = $(shell find src -name '*.c')
+SRC_OBJ = $(SRC:.c=.o)
+
+
+TESTS_SRCS = $(shell find tests -name '*.c')
+TESTS_BIN = unit_tests
+TESTS_CFLAGS = -lcriterion --coverage
 
 all: $(NAME)
 
-$(NAME): $(OBJ)
-	$(CC) -o $@ $(OBJ) -lm
+%.o: %.c
+	$(CC) $(CFLAGS) -c $< -o $@
+
+$(NAME): $(SRC_OBJ)
+	$(AR) $(NAME) $(SRC_OBJ)
 
 clean:
-	$(RM) $(OBJ)
+	$(RM) $(SRC_OBJ) *.gcda *.gcno *.gcov $(TESTS_BIN)
 
 fclean: clean
 	$(RM) $(NAME)
 
-re:	fclean all
+re: fclean all
 
-%.o: %.c $(HEADERS)
-	$(CC) -c $(CFLAGS) $< -o $@
+$(TESTS_BIN): $(SRC) $(TESTS_SRCS)
+	$(CC) -o $@ $^ $(TESTS_CFLAGS) $(CFLAGS)
+
+tests_run: $(TESTS_BIN)
+	./$(TESTS_BIN)
 
 .PHONY: all clean fclean re
