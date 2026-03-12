@@ -5,3 +5,4 @@ vgcore
 unit-test*
 unit_test*
 *.a
+main.c
