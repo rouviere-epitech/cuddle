@@ -21,8 +21,8 @@ static int partition(int *indices, int low, int high, sort_context_t *context)
     indices[high] = temp;
     for (int j = low; j < high; j++) {
         if (context->sort_func(
-                context->dataframe->data[context->col_index][indices[j]],
-                context->dataframe->data[context->col_index][indices[high]])) {
+                context->dataframe->data[indices[j]][context->col_index],
+                context->dataframe->data[indices[high]][context->col_index])) {
             i++;
             temp = indices[i];
             indices[i] = indices[j];
@@ -46,31 +46,77 @@ static void df_quicksort(int low, int high, sort_context_t *context)
     }
 }
 
+
+static void *copy_value(void *src, column_type_t type)
+{
+    void *dest = NULL;
+
+    if (type == STRING) {
+        dest = strdup((char *)src);
+        return dest;
+    }
+    if (type == INT)
+        dest = malloc(sizeof(int));
+    if (type == UINT)
+        dest = malloc(sizeof(unsigned int));
+    if (type == FLOAT)
+        dest = malloc(sizeof(float));
+    if (type == BOOL)
+        dest = malloc(sizeof(bool));
+    if (dest)
+        memcpy(dest, src, type == INT ? sizeof(int) :
+            type == UINT ? sizeof(unsigned int) :
+            type == FLOAT ? sizeof(float) : sizeof(bool));
+    return dest;
+}
+
+static int copy_columns(dataframe_t *new_df, dataframe_t *dataframe,
+    sort_context_t *context)
+{
+    for (int i = 0; i < dataframe->nb_rows; i++) {
+        new_df->data[i] = malloc(sizeof(void *) * dataframe->nb_columns);
+        if (!new_df->data[i])
+            return 0;
+        for (int col = 0; col < dataframe->nb_columns; col++) {
+            new_df->data[i][col] = copy_value(
+                dataframe->data[context->indices[i]][col],
+                dataframe->column_types[col]);
+            if (!new_df->data[i][col])
+                return 0;
+        }
+    }
+    for (int col = 0; col < dataframe->nb_columns; col++)
+        new_df->column_names[col] = strdup(dataframe->column_names[col]);
+    for (int col = 0; col < dataframe->nb_columns; col++)
+        new_df->column_types[col] = dataframe->column_types[col];
+    return 1;
+}
+
 static dataframe_t *df_copy_sorted(dataframe_t *dataframe,
     sort_context_t *context)
 {
-    dataframe_t *new_data = NULL;
+    dataframe_t *new_df = NULL;
 
     if (!dataframe || !context)
         return NULL;
-    new_data = df_init_structure(dataframe->separator);
-    new_data->nb_rows = dataframe->nb_rows;
-    new_data->nb_columns = dataframe->nb_columns;
-    for (int col = 0; dataframe->data[col]; col++) {
-        new_data->column_names = strdup(dataframe->column_names);
-        new_data->column_types = malloc(sizeof(column_type_t) *
-            dataframe->nb_columns);
-        for (int i = 0; i < dataframe->nb_columns; i++)
-            new_data->column_types[i] = dataframe->column_types[i];
-        for (int i = 0; dataframe->data[col][i]; i++) {
-            new_data->data[col][i] = malloc(sizeof(char) *
-                (strlen(dataframe->data[col][context->indices[i]]) + 1));
-            strcpy(new_data->data[col][i], dataframe->data[col]
-                [context->indices[i]]);
-        }
+    new_df = df_init_structure(dataframe->separator);
+    if (!new_df)
+        return NULL;
+    new_df->nb_rows = dataframe->nb_rows;
+    new_df->nb_columns = dataframe->nb_columns;
+    new_df->column_names = malloc(sizeof(char *) * dataframe->nb_columns);
+    new_df->column_types = malloc(sizeof(column_type_t) * dataframe->nb_columns);
+    new_df->data = malloc(sizeof(void **) * (dataframe->nb_rows + 1));
+    if (!new_df->column_names || !new_df->column_types || !new_df->data) {
+        df_free(new_df);
+        return NULL;
     }
-    df_free(dataframe);
-    return new_data;
+    new_df->data[dataframe->nb_rows] = NULL;
+    if (!copy_columns(new_df, dataframe, context)) {
+        df_free(new_df);
+        return NULL;
+    }
+    return new_df;
 }
 
 dataframe_t *df_sort(dataframe_t *dataframe,

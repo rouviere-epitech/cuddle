@@ -17,7 +17,7 @@ typedef struct sort_context_t {
     int *indices;
     dataframe_t *dataframe;
     int col_index;
-    bool (*sort_func)(void *value1, void *value2);
+    bool (*sort_func)(void *, void *);
 } sort_context_t;
 
 #endif /* !UTILS_H_ */
