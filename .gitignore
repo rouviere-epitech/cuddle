@@ -11,3 +11,4 @@ cuddle
 vgcore.*
 tests/
 a.out
+output_test.csv
