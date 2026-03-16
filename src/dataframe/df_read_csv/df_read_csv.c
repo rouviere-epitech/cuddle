@@ -55,11 +55,19 @@ static int df_parse_header(dataframe_t *df, char *line, const char *sep)
     return SUCCESS;
 }
 
+static int clean_row_error(dataframe_t *df, int column)
+{
+    for (int i = 0; i < column; i++)
+        free(df->data[df->nb_rows][i]);
+    free(df->data[df->nb_rows]);
+    return ERROR;
+}
+
 static int df_parse_row(dataframe_t *df, char *line, const char *sep,
     int column)
 {
     void ***new_data = NULL;
-    char *parsed_line = line;
+    char *p_line = line;
     char *token = NULL;
 
     new_data = realloc(df->data, sizeof(void **) * (df->nb_rows + 1));
@@ -69,13 +77,12 @@ static int df_parse_row(dataframe_t *df, char *line, const char *sep,
     df->data[df->nb_rows] = calloc(df->nb_columns, sizeof(void *));
     if (!df->data[df->nb_rows])
         return ERROR;
-    token = strsep(&parsed_line, sep);
-    while (token != NULL && column < df->nb_columns) {
+    for (token = strsep(&p_line, sep); token && column < df->nb_columns;
+        column++) {
         df->data[df->nb_rows][column] = strdup(token);
         if (!df->data[df->nb_rows][column])
-            return ERROR;
-        token = strsep(&parsed_line, sep);
-        column++;
+            return clean_row_error(df, column);
+        token = strsep(&p_line, sep);
     }
     return SUCCESS;
 }

@@ -17,8 +17,12 @@ static int df_copy_sorted_alloc(dataframe_t *new_df, dataframe_t *df)
     new_df->column_types = malloc(sizeof(column_type_t)
         * df->nb_columns);
     new_df->data = malloc(sizeof(void **) * (df->nb_rows + 1));
-    if (!new_df->column_names || !new_df->column_types || !new_df->data)
+    if (!new_df->column_names || !new_df->column_types || !new_df->data) {
+        free(new_df->column_names);
+        free(new_df->column_types);
+        free(new_df->data);
         return 0;
+    }
     new_df->data[df->nb_rows] = NULL;
     return 1;
 }
