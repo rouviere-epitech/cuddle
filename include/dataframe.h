@@ -34,6 +34,7 @@ typedef struct dataframe_shape_s {
 
 int df_display(dataframe_t *df);
 void df_info(dataframe_t *dataframe);
+dataframe_t *df_head(dataframe_t *dataframe, int nb_rows);
 dataframe_shape_t df_shape(dataframe_t *dataframe);
 
 int df_convert_data(dataframe_t *df);
