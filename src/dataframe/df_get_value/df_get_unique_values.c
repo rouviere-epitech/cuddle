@@ -58,7 +58,8 @@ static void **fill_unique_values(dataframe_t *dataframe, int index,
     for (int i = 0; i < dataframe->nb_rows; i++) {
         if (!exist_in_array(unique_values, dataframe->data[i][index], count,
                 type)) {
-            unique_values[count] = dataframe->data[i][index];
+            unique_values[count] = copy_data(dataframe->data[i][index],
+                dataframe->column_types[index]);
             count++;
         }
     }
