@@ -34,8 +34,12 @@ static void **fill_values_array(dataframe_t *dataframe, int index)
     values = malloc(sizeof(void *) * (dataframe->nb_rows + 1));
     if (!values)
         return NULL;
-    for (int i = 0; i < dataframe->nb_rows; i++)
-        values[i] = dataframe->data[i][index];
+    for (int i = 0; i < dataframe->nb_rows; i++) {
+        values[i] = copy_data(dataframe->data[i][index],
+            dataframe->column_types[index]);
+        if (!values[i])
+            return NULL;
+    }
     values[dataframe->nb_rows] = NULL;
     return values;
 }
