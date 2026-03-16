@@ -47,4 +47,6 @@ dataframe_t *df_init_structure(const char *separator);
 void *df_get_value(dataframe_t *dataframe, int row, const char *column);
 void **df_get_values(dataframe_t *dataframe, const char *column);
 void **df_get_unique_values(dataframe_t *dataframe, const char *column);
+
+int df_write_csv(dataframe_t *dataframe, const char *filename);
 #endif /* !DATAFRAME_H_ */
