@@ -49,6 +49,7 @@ dataframe_t *df_read_csv(const char *filename, const char *separator);
 void df_free(dataframe_t *df);
 dataframe_t *df_init_structure(const char *separator);
 
+void *copy_data(void *data, column_type_t type);
 void *df_get_value(dataframe_t *dataframe, int row, const char *column);
 void **df_get_values(dataframe_t *dataframe, const char *column);
 void **df_get_unique_values(dataframe_t *dataframe, const char *column);
