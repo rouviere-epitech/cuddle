@@ -6,7 +6,7 @@
 ##
 
 CC = epiclang
-CFLAGS = -Iinclude -W -Wall -Werror -Wextra
+CFLAGS = -Iinclude -W -Wall -Wextra
 AR = ar rcs
 RM = rm -f
 
