@@ -42,23 +42,25 @@ static int df_init_column_types(dataframe_t *df)
 
 static int df_parse_header(dataframe_t *df, char *line, const char *sep)
 {
-    char *token = strtok(line, sep);
+    char *parsed_line = line;
+    char *token = strsep(&parsed_line, sep);
 
     while (token != NULL) {
         if (df_add_column_name(df, token) == ERROR)
             return ERROR;
-        token = strtok(NULL, sep);
+        token = strsep(&parsed_line, sep);
     }
     if (df_init_column_types(df) == ERROR)
         return ERROR;
     return SUCCESS;
 }
 
-static int df_parse_row(dataframe_t *df, char *line, const char *sep)
+static int df_parse_row(dataframe_t *df, char *line, const char *sep,
+    int column)
 {
     void ***new_data = NULL;
+    char *parsed_line = line;
     char *token = NULL;
-    int column = 0;
 
     new_data = realloc(df->data, sizeof(void **) * (df->nb_rows + 1));
     if (!new_data)
@@ -67,12 +69,12 @@ static int df_parse_row(dataframe_t *df, char *line, const char *sep)
     df->data[df->nb_rows] = calloc(df->nb_columns, sizeof(void *));
     if (!df->data[df->nb_rows])
         return ERROR;
-    token = strtok(line, sep);
+    token = strsep(&parsed_line, sep);
     while (token != NULL && column < df->nb_columns) {
         df->data[df->nb_rows][column] = strdup(token);
         if (!df->data[df->nb_rows][column])
             return ERROR;
-        token = strtok(NULL, sep);
+        token = strsep(&parsed_line, sep);
         column++;
     }
     return SUCCESS;
@@ -81,15 +83,17 @@ static int df_parse_row(dataframe_t *df, char *line, const char *sep)
 static int df_parse_rows(dataframe_t *df, FILE *file, const char *sep)
 {
     char line[1024];
+    int column = 0;
 
     while (fgets(line, sizeof(line), file)) {
         line[strcspn(line, "\r\n")] = '\0';
         if (line[0] == '\0')
             continue;
-        if (df_parse_row(df, line, sep) != SUCCESS)
+        if (df_parse_row(df, line, sep, 0) != SUCCESS)
             return ERROR;
         df->nb_rows += 1;
     }
+    (void) column;
     return SUCCESS;
 }
 
