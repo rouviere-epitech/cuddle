@@ -21,10 +21,10 @@ static int df_copy_sorted_alloc(dataframe_t *new_df, dataframe_t *df)
         free(new_df->column_names);
         free(new_df->column_types);
         free(new_df->data);
-        return 0;
+        return SUCCESS;
     }
     new_df->data[df->nb_rows] = NULL;
-    return 1;
+    return ERROR;
 }
 
 dataframe_t *df_copy_sorted_internal(dataframe_t *df, sort_context_t *ctx)

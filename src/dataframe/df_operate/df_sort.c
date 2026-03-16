@@ -30,10 +30,10 @@ static int init_sort_context(dataframe_t *df, const char *col,
     int i;
 
     if (col_index == -1)
-        return 0;
+        return SUCCESS;
     ctx->indices = malloc(sizeof(int) * df->nb_rows);
     if (!ctx->indices)
-        return 0;
+        return SUCCESS;
     for (i = 0; i < df->nb_rows; i++)
         ctx->indices[i] = i;
     ctx->dataframe = df;
