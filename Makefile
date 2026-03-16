@@ -42,4 +42,8 @@ $(TESTS_BIN): $(SRC) $(TESTS_SRCS)
 tests_run: $(TESTS_BIN)
 	./$(TESTS_BIN)
 
+test: re
+	epiclang tests/main.c -o cuddle libcuddle.a -Iinclude
+	./cuddle
+
 .PHONY: all clean fclean re
