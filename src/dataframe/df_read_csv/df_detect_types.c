@@ -19,18 +19,18 @@ static int is_bool_str(const char *s)
 static int is_uint_str(const char *s)
 {
     if (!s || *s == '\0')
-        return 0;
+        return SUCCESS;
     for (int i = 0; s[i]; i++) {
         if (s[i] < '0' || s[i] > '9')
-            return 0;
+            return SUCCESS;
     }
-    return 1;
+    return ERROR;
 }
 
 static int is_int_str(const char *s)
 {
     if (!s || *s == '\0')
-        return 0;
+        return SUCCESS;
     if (*s == '+' || *s == '-')
         s++;
     return is_uint_str(s);
@@ -42,18 +42,18 @@ static int is_float_str(const char *s)
     int digits = 0;
 
     if (!s || *s == '\0')
-        return 0;
+        return SUCCESS;
     if (*s == '+' || *s == '-')
         s++;
     if (*s == '\0')
-        return 0;
+        return SUCCESS;
     for (int i = 0; s[i]; i++) {
         if (s[i] == '.' && !dot) {
             dot = 1;
             continue;
         }
         if (s[i] < '0' || s[i] > '9')
-            return 0;
+            return SUCCESS;
         digits = 1;
     }
     return dot && digits;

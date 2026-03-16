@@ -30,19 +30,19 @@ static int exist_in_array(void **unique_values, void *value, int count,
 {
     for (int i = 0; i < count; i++) {
         if (type == INT && *(int *)unique_values[i] == *(int *)value)
-            return 1;
+            return ERROR;
         if (type == UINT && *(unsigned int *)unique_values[i] ==
             *(unsigned int *)value)
-            return 1;
+            return ERROR;
         if (type == FLOAT && *(double *)unique_values[i] == *(double *)value)
-            return 1;
+            return ERROR;
         if (type == BOOL && *(int *)unique_values[i] == *(int *)value)
-            return 1;
+            return ERROR;
         if (type == STRING && strcmp((char *)unique_values[i],
                 (char *)value) == 0)
-            return 1;
+            return ERROR;
     }
-    return 0;
+    return SUCCESS;
 }
 
 static void **fill_unique_values(dataframe_t *dataframe, int index,
