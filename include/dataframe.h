@@ -54,4 +54,15 @@ void **df_get_values(dataframe_t *dataframe, const char *column);
 void **df_get_unique_values(dataframe_t *dataframe, const char *column);
 
 int df_write_csv(dataframe_t *dataframe, const char *filename);
+dataframe_t *df_tail(dataframe_t *dataframe, int nb_rows);
+void df_describe(dataframe_t *dataframe);
+dataframe_t *df_filter(dataframe_t *dataframe, const char *column,
+    bool (*filter_func)(void *value));
+dataframe_t *df_groupby(dataframe_t *dataframe, const char *aggregate_by,
+    const char **to_aggregate, void *(*agg_func)(void **values, int nb_values));
+dataframe_t *df_apply(dataframe_t *dataframe, const char *column,
+    void *(*apply_func)(void *value));
+dataframe_t *df_to_type(dataframe_t *dataframe, const char *column,
+    column_type_t downcast);
+
 #endif /* !DATAFRAME_H_ */
