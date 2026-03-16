@@ -7,6 +7,7 @@
 
 #ifndef DATAFRAME_H_
     #define DATAFRAME_H_
+    #include <stdbool.h>
 
 typedef enum {
     BOOL,
@@ -35,6 +36,10 @@ typedef struct dataframe_shape_s {
 int df_display(dataframe_t *df);
 void df_info(dataframe_t *dataframe);
 dataframe_shape_t df_shape(dataframe_t *dataframe);
+
+dataframe_t *df_sort(dataframe_t *dataframe,
+    const char *column,
+    bool (*sort_func)(void *value1, void *value2));
 
 int df_convert_data(dataframe_t *df);
 int df_analyze_types(dataframe_t *df);
