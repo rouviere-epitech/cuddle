@@ -82,6 +82,8 @@ static column_type_t merge_types(column_type_t a, column_type_t b)
         return a;
     if (a == BOOL || b == BOOL || a == STRING || b == STRING)
         return STRING;
+    if ((a == INT && b == UINT) || (a == UINT && b == INT))
+        return INT;
     return FLOAT;
 }
 
