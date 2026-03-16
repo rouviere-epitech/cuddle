@@ -9,3 +9,5 @@ main.c
 test.csv
 cuddle
 vgcore.*
+tests/
+a.out
