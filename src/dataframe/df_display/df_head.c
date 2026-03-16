@@ -17,24 +17,38 @@ static void *int_value(void *cpy)
     return intt;
 }
 
+static void *uint_value(void *cpy)
+{
+    unsigned int *uintt = malloc(sizeof(unsigned int));
+
+    *uintt = *(unsigned int *)cpy;
+    return uintt;
+}
+
+static void *float_value(void *cpy)
+{
+    double *douuble = malloc(sizeof(double));
+
+    *douuble = *(double *)cpy;
+    return douuble;
+}
+
 static void *type_copy(void *cpy, column_type_t type)
 {
-    unsigned int *uintt = 0;
-    double *douuble = 0;
+    int *intt = 0;
 
     if (type == STRING)
         return strdup((char *)cpy);
     if (type == INT)
         return int_value(cpy);
-    if (type == UINT) {
-        uintt = malloc(sizeof(unsigned int));
-        *uintt = *(unsigned int *)cpy;
-        return uintt;
-    }
-    if (type == FLOAT) {
-        douuble = malloc(sizeof(double));
-        *douuble = *(double *)cpy;
-        return douuble;
+    if (type == UINT)
+        return uint_value(cpy);
+    if (type == FLOAT)
+        return float_value(cpy);
+    if (type == BOOL) {
+        intt = malloc(sizeof(int));
+        *intt = *(int *)cpy;
+        return intt;
     }
     return NULL;
 }
@@ -44,7 +58,10 @@ store_data(int rows_to_copy, dataframe_t *new_df, dataframe_t *dataframe)
 {
     new_df->nb_rows = rows_to_copy;
     new_df->nb_columns = dataframe->nb_columns;
-    new_df->separator = strdup(dataframe->separator);
+    if (dataframe->separator)
+        new_df->separator = strdup(dataframe->separator);
+    else
+        new_df->separator = NULL;
     new_df->column_names = malloc(sizeof(char *) * dataframe->nb_columns);
     new_df->column_types =
         malloc(sizeof(column_type_t) * dataframe->nb_columns);
