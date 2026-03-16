@@ -20,6 +20,10 @@ static const char *type_to_str(column_type_t type)
 
 static void df_print_cell(void *cell, column_type_t type)
 {
+    if (!cell) {
+        printf("");
+        return;
+    }
     if (type == BOOL)
         printf("%s", *(int *)cell ? "true" : "false");
     if (type == INT)

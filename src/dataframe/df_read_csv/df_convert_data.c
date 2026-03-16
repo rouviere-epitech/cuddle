@@ -16,6 +16,10 @@ static void *convert_to_bool(const char *str)
 
     if (!val)
         return NULL;
+    if (!str) {
+        *val = 0;
+        return val;
+    }
     *val = (strcasecmp(str, "true") == 0) ? 1 : 0;
     return val;
 }
@@ -26,6 +30,10 @@ static void *convert_to_int(const char *str)
 
     if (!val)
         return NULL;
+    if (!str) {
+        *val = 0;
+        return val;
+    }
     *val = atoi(str);
     return val;
 }
@@ -36,6 +44,10 @@ static void *convert_to_uint(const char *str)
 
     if (!val)
         return NULL;
+    if (!str) {
+        *val = 0;
+        return val;
+    }
     *val = (unsigned int)strtoul(str, NULL, 10);
     return val;
 }
@@ -46,6 +58,10 @@ static void *convert_to_float(const char *str)
 
     if (!val)
         return NULL;
+    if (!str) {
+        *val = 0.0;
+        return val;
+    }
     *val = atof(str);
     return val;
 }

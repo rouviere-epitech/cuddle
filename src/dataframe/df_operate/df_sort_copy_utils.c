@@ -18,9 +18,9 @@ static size_t get_type_size(column_type_t type)
         case UINT:
             return sizeof(unsigned int);
         case FLOAT:
-            return sizeof(float);
+            return sizeof(double);
         case BOOL:
-            return sizeof(bool);
+            return sizeof(int);
         default:
             return 0;
     }
@@ -31,10 +31,12 @@ static void *copy_value(void *src, column_type_t type)
     void *dest = NULL;
     size_t size;
 
+    if (!src && type == STRING)
+        return NULL;
     if (type == STRING)
         return strdup((char *)src);
     size = get_type_size(type);
-    if (size == 0)
+    if (size == 0 || !src)
         return NULL;
     dest = malloc(size);
     if (dest)
@@ -47,19 +49,20 @@ static void free_rw_elems(dataframe_t *new_df, int row, int col_count)
     int k;
 
     for (k = 0; k < col_count; k++)
-        free(new_df->data[row][k]);
+        if (new_df->data[row][k])
+            free(new_df->data[row][k]);
 }
 
 static int copy_rw_cols(dataframe_t *new_df, dataframe_t *df,
     sort_context_t *ctx, int row)
 {
     int col;
+    void *src_val = NULL;
 
     for (col = 0; col < df->nb_columns; col++) {
-        new_df->data[row][col] = copy_value(
-            df->data[ctx->indices[row]][col],
-            df->column_types[col]);
-        if (!new_df->data[row][col]) {
+        src_val = df->data[ctx->indices[row]][col];
+        new_df->data[row][col] = copy_value(src_val, df->column_types[col]);
+        if (!new_df->data[row][col] && src_val != NULL) {
             free_rw_elems(new_df, row, col);
             return 0;
         }
