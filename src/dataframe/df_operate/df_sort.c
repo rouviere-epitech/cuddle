@@ -46,7 +46,6 @@ static void df_quicksort(int low, int high, sort_context_t *context)
     }
 }
 
-
 static void *copy_value(void *src, column_type_t type)
 {
     void *dest = NULL;
@@ -105,7 +104,8 @@ static dataframe_t *df_copy_sorted(dataframe_t *dataframe,
     new_df->nb_rows = dataframe->nb_rows;
     new_df->nb_columns = dataframe->nb_columns;
     new_df->column_names = malloc(sizeof(char *) * dataframe->nb_columns);
-    new_df->column_types = malloc(sizeof(column_type_t) * dataframe->nb_columns);
+    new_df->column_types = malloc(sizeof(column_type_t) *
+        dataframe->nb_columns);
     new_df->data = malloc(sizeof(void **) * (dataframe->nb_rows + 1));
     if (!new_df->column_names || !new_df->column_types || !new_df->data) {
         df_free(new_df);
