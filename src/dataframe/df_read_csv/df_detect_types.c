@@ -19,20 +19,22 @@ static int is_bool_str(const char *s)
 static int is_uint_str(const char *s)
 {
     if (!s || *s == '\0')
-        return SUCCESS;
+        return 0;
     for (int i = 0; s[i]; i++) {
         if (s[i] < '0' || s[i] > '9')
-            return SUCCESS;
+            return 0;
     }
-    return ERROR;
+    return 1;
 }
 
 static int is_int_str(const char *s)
 {
     if (!s || *s == '\0')
-        return SUCCESS;
+        return 0;
     if (*s == '+' || *s == '-')
         s++;
+    if (*s == '\0')
+        return 0;
     return is_uint_str(s);
 }
 
@@ -42,18 +44,18 @@ static int is_float_str(const char *s)
     int digits = 0;
 
     if (!s || *s == '\0')
-        return SUCCESS;
+        return 0;
     if (*s == '+' || *s == '-')
         s++;
     if (*s == '\0')
-        return SUCCESS;
+        return 0;
     for (int i = 0; s[i]; i++) {
         if (s[i] == '.' && !dot) {
             dot = 1;
             continue;
         }
         if (s[i] < '0' || s[i] > '9')
-            return SUCCESS;
+            return 0;
         digits = 1;
     }
     return dot && digits;
@@ -66,7 +68,7 @@ static column_type_t detect_cell_type(const char *value)
     if (is_bool_str(value))
         return BOOL;
     if (is_uint_str(value))
-        return (strtoul(value, NULL, 10) > INT_MAX) ? UINT : INT;
+        return UINT;
     if (is_int_str(value))
         return INT;
     if (is_float_str(value))

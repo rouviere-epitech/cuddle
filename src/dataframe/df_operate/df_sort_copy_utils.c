@@ -22,7 +22,7 @@ static size_t get_type_size(column_type_t type)
         case BOOL:
             return sizeof(int);
         default:
-            return SUCCESS;
+            return 0;
     }
 }
 
@@ -64,10 +64,10 @@ static int copy_rw_cols(dataframe_t *new_df, dataframe_t *df,
         new_df->data[row][col] = copy_value(src_val, df->column_types[col]);
         if (!new_df->data[row][col] && src_val != NULL) {
             free_rw_elems(new_df, row, col);
-            return SUCCESS;
+            return ERROR;
         }
     }
-    return ERROR;
+    return SUCCESS;
 }
 
 int copy_columns_internal(dataframe_t *new_df, dataframe_t *df,
@@ -78,13 +78,13 @@ int copy_columns_internal(dataframe_t *new_df, dataframe_t *df,
     for (i = 0; i < df->nb_rows; i++) {
         new_df->data[i] = malloc(sizeof(void *) * df->nb_columns);
         if (!new_df->data[i])
-            return SUCCESS;
-        if (!copy_rw_cols(new_df, df, ctx, i))
-            return SUCCESS;
+            return ERROR;
+        if (copy_rw_cols(new_df, df, ctx, i) == ERROR)
+            return ERROR;
     }
     for (i = 0; i < df->nb_columns; i++)
         new_df->column_names[i] = strdup(df->column_names[i]);
     for (i = 0; i < df->nb_columns; i++)
         new_df->column_types[i] = df->column_types[i];
-    return ERROR;
+    return SUCCESS;
 }

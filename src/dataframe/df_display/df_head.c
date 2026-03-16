@@ -37,8 +37,11 @@ static void *type_copy(void *cpy, column_type_t type)
 {
     int *intt = 0;
 
-    if (type == STRING)
+    if (type == STRING) {
+        if (!cpy)
+            return NULL;
         return strdup((char *)cpy);
+    }
     if (type == INT)
         return int_value(cpy);
     if (type == UINT)

@@ -21,10 +21,10 @@ static int df_copy_sorted_alloc(dataframe_t *new_df, dataframe_t *df)
         free(new_df->column_names);
         free(new_df->column_types);
         free(new_df->data);
-        return SUCCESS;
+        return ERROR;
     }
     new_df->data[df->nb_rows] = NULL;
-    return ERROR;
+    return SUCCESS;
 }
 
 dataframe_t *df_copy_sorted_internal(dataframe_t *df, sort_context_t *ctx)
@@ -36,11 +36,11 @@ dataframe_t *df_copy_sorted_internal(dataframe_t *df, sort_context_t *ctx)
     new_df = df_init_structure(df->separator);
     if (!new_df)
         return NULL;
-    if (!df_copy_sorted_alloc(new_df, df)) {
+    if (df_copy_sorted_alloc(new_df, df) == ERROR) {
         df_free(new_df);
         return NULL;
     }
-    if (!copy_columns_internal(new_df, df, ctx)) {
+    if (copy_columns_internal(new_df, df, ctx) == ERROR) {
         df_free(new_df);
         return NULL;
     }

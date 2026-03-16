@@ -29,6 +29,10 @@ static int exist_in_array(void **unique_values, void *value, int count,
     column_type_t type)
 {
     for (int i = 0; i < count; i++) {
+        if (unique_values[i] == value)
+            return ERROR;
+        if (!unique_values[i] || !value)
+            continue;
         if (type == INT && *(int *)unique_values[i] == *(int *)value)
             return ERROR;
         if (type == UINT && *(unsigned int *)unique_values[i] ==
