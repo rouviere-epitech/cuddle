@@ -33,10 +33,12 @@ static int write_data(FILE *fd, void *data, column_type_t type)
 
 static int print_separator(dataframe_t *dataframe, FILE *fd, int pos)
 {
+    char *separator = dataframe->separator ? dataframe->separator : ",";
+
     if (!dataframe || !fd)
         return ERROR;
     if (pos < dataframe->nb_columns - 1)
-        if (fprintf(fd, "%s", dataframe->separator) < 0)
+        if (fprintf(fd, "%s", separator) < 0)
             return ERROR;
     return SUCCESS;
 }
