@@ -26,7 +26,7 @@ static size_t get_type_size(column_type_t type)
     }
 }
 
-static void *copy_value(void *src, column_type_t type)
+void *copy_value(void *src, column_type_t type)
 {
     void *dest = NULL;
     size_t size;
