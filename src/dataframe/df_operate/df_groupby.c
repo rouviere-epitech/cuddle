@@ -9,36 +9,37 @@
 #include <stdlib.h>
 #include <string.h>
 
-static int is_match(void *a, void *b, column_type_t t)
+static int is_match(void *first, void *second, column_type_t type)
 {
-    if (!a || !b)
-        return a == b;
-    if (t == STRING)
-        return strcmp(a, b) == 0;
-    if (t == INT)
-        return *(int *)a == *(int *)b;
-    if (t == UINT)
-        return *(unsigned int *)a == *(unsigned int *)b;
-    if (t == FLOAT)
-        return *(float *)a == *(float *)b;
+    if (!first || !second)
+        return first == second;
+    if (type == STRING)
+        return strcmp(first, second) == 0;
+    if (type == INT)
+        return *(int *)first == *(int *)second;
+    if (type == UINT)
+        return *(unsigned int *)first == *(unsigned int *)second;
+    if (type == FLOAT)
+        return *(float *)first == *(float *)second;
     return 0;
 }
 
-static void *get_type(dataframe_t *d, int c, void **a)
+static void *get_type(dataframe_t *dataframe, int index, void **arr)
 {
     void *data;
     int indice = 0;
     int pos = 0;
-    void **temp = malloc(sizeof(void *) * d->nb_rows);
+    void **temp = malloc(sizeof(void *) * dataframe->nb_rows);
 
-    for (; strcmp(d->column_names[pos], (const char *)a[2]); pos++);
-    for (int i = 0; i < d->nb_rows; i++) {
-        if (is_match(d->data[i][c], a[0], d->column_types[c])) {
-            temp[indice] = d->data[i][pos];
+    for (; strcmp(dataframe->column_names[pos], (const char *)arr[2]); pos++);
+    for (int i = 0; i < dataframe->nb_rows; i++) {
+        if (is_match(dataframe->data[i][index], arr[0],
+                dataframe->column_types[index])) {
+            temp[indice] = dataframe->data[i][pos];
             indice++;
         }
     }
-    data = ((void *(*)(void **, int))a[1])(temp, indice);
+    data = ((void *(*)(void **, int))arr[1])(temp, indice);
     free(temp);
     return data;
 }
