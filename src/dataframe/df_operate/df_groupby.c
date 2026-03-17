@@ -9,7 +9,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-static int is_m(void *a, void *b, column_type_t t)
+static int is_match(void *a, void *b, column_type_t t)
 {
     if (!a || !b)
         return a == b;
@@ -24,65 +24,69 @@ static int is_m(void *a, void *b, column_type_t t)
     return 0;
 }
 
-static void *d_a(dataframe_t *d, int c, void **a)
+static void *get_type(dataframe_t *d, int c, void **a)
 {
-    void *r;
-    int k = 0;
-    int c1 = 0;
-    void **v = malloc(sizeof(void *) * d->nb_rows);
+    void *data;
+    int indice = 0;
+    int pos = 0;
+    void **temp = malloc(sizeof(void *) * d->nb_rows);
 
-    for (; strcmp(d->column_names[c1], (const char *)a[2]); c1++);
+    for (; strcmp(d->column_names[pos], (const char *)a[2]); pos++);
     for (int i = 0; i < d->nb_rows; i++) {
-        if (is_m(d->data[i][c], a[0], d->column_types[c])) {
-            v[k] = d->data[i][c1];
-            k++;
+        if (is_match(d->data[i][c], a[0], d->column_types[c])) {
+            temp[indice] = d->data[i][pos];
+            indice++;
         }
     }
-    r = ((void *(*)(void **, int))a[1])(v, k);
-    free(v);
-    return r;
+    data = ((void *(*)(void **, int))a[1])(temp, indice);
+    free(temp);
+    return data;
 }
 
-static int i_h(dataframe_t *g, dataframe_t *d, const char *a, const char **t)
+static int init_grouped(dataframe_t *grouped, dataframe_t *dataframe,
+    const char *aggregate_by, const char **to_aggregate)
 {
-    int c = 0;
-    int k = 0;
+    int indice = 0;
+    int pos = 0;
 
-    for (; t[c]; c++);
-    g->nb_columns = c + 1;
-    g->column_names = calloc(c + 2, sizeof(char *));
-    g->column_types = calloc(c + 2, sizeof(column_type_t));
-    if (!g->column_names || !g->column_types)
+    for (; to_aggregate[indice]; indice++);
+    grouped->nb_columns = indice + 1;
+    grouped->column_names = calloc(indice + 2, sizeof(char *));
+    grouped->column_types = calloc(indice + 2, sizeof(column_type_t));
+    if (!grouped->column_names || !grouped->column_types)
         return 0;
-    for (; strcmp(d->column_names[k], a); k++);
-    g->column_names[0] = strdup(a);
-    g->column_types[0] = d->column_types[k];
-    for (int j = 0; t[j]; j++) {
-        g->column_names[j + 1] = strdup(t[j]);
-        for (k = 0; strcmp(d->column_names[k], t[j]); k++);
-        g->column_types[j + 1] = d->column_types[k];
+    for (; strcmp(dataframe->column_names[pos], aggregate_by); pos++);
+    grouped->column_names[0] = strdup(aggregate_by);
+    grouped->column_types[0] = dataframe->column_types[pos];
+    for (int j = 0; to_aggregate[j]; j++) {
+        grouped->column_names[j + 1] = strdup(to_aggregate[j]);
+        for (pos = 0; strcmp(dataframe->column_names[pos], to_aggregate[j]);
+            pos++);
+        grouped->column_types[j + 1] = dataframe->column_types[pos];
     }
     return 1;
 }
 
-static int a_d(dataframe_t *g, dataframe_t *d, void **a, const char **t)
+static int adding_data(dataframe_t *grouped, dataframe_t *dataframe, void **arr,
+    const char **to_aggregate)
 {
-    int c = 0;
-    void **u = a[0];
+    int indice = 0;
+    void **data = arr[0];
 
-    for (; strcmp(d->column_names[c], g->column_names[0]); c++);
-    g->data = calloc(g->nb_rows + 1, sizeof(void *));
-    if (!g->data)
+    for (; strcmp(dataframe->column_names[indice], grouped->column_names[0]);
+        indice++);
+    grouped->data = calloc(grouped->nb_rows + 1, sizeof(void *));
+    if (!grouped->data)
         return 0;
-    for (int i = 0; i < g->nb_rows; i++) {
-        g->data[i] = calloc(g->nb_columns, sizeof(void *));
-        if (!g->data[i])
+    for (int i = 0; i < grouped->nb_rows; i++) {
+        grouped->data[i] = calloc(grouped->nb_columns, sizeof(void *));
+        if (!grouped->data[i])
             return 0;
-        g->data[i][0] = u[i];
-        for (int j = 0; j < g->nb_columns - 1; j++) {
-            a[0] = u[i];
-            a[2] = (void *)t[j];
-            g->data[i][j + 1] = d_a(d, c, a);
+        grouped->data[i][0] = data[i];
+        for (int j = 0; j < grouped->nb_columns - 1; j++) {
+            arr[0] = data[i];
+            arr[2] = (void *)to_aggregate[j];
+            grouped->data[i][j + 1] = get_type(dataframe, indice, arr);
         }
     }
     return 1;
@@ -91,23 +95,24 @@ static int a_d(dataframe_t *g, dataframe_t *d, void **a, const char **t)
 dataframe_t *df_groupby(dataframe_t *dataframe, const char *aggregate_by,
     const char **to_aggregate, void *(*agg_func)(void **values, int nb_values))
 {
-    dataframe_t *g = dataframe && aggregate_by && to_aggregate && agg_func ?
-        df_init_structure(dataframe->separator) : NULL;
-    void **u = g ? df_get_unique_values(dataframe, aggregate_by) : NULL;
-    void *arr[3] = {u, agg_func, NULL};
+    dataframe_t *grouped = dataframe && aggregate_by && to_aggregate && agg_func
+        ? df_init_structure(dataframe->separator) : NULL;
+    void **new_data = grouped ? df_get_unique_values(dataframe, aggregate_by)
+        : NULL;
+    void *arr[3] = {new_data, agg_func, NULL};
 
-    if (!u) {
-        if (g)
-            df_free(g);
+    if (!new_data || !grouped) {
+        if (grouped)
+            df_free(grouped);
         return NULL;
     }
-    for (; u[g->nb_rows]; g->nb_rows++);
-    if (i_h(g, dataframe, aggregate_by, to_aggregate) &&
-        a_d(g, dataframe, arr, to_aggregate)) {
-        free(u);
-        return g;
+    for (; new_data[grouped->nb_rows]; grouped->nb_rows++);
+    if (init_grouped(grouped, dataframe, aggregate_by, to_aggregate) &&
+        adding_data(grouped, dataframe, arr, to_aggregate)) {
+        free(new_data);
+        return grouped;
     }
-    df_free(g);
-    free(u);
+    df_free(grouped);
+    free(new_data);
     return NULL;
 }
