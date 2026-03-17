@@ -47,16 +47,22 @@ static int fill_data_parameters(dataframe_t *dataframe, dataframe_t *new_data)
     return SUCCESS;
 }
 
-static void fill_column(apply_t *params, int i, int j)
+static int fill_column(apply_t *params, int i)
 {
     if (!params)
-        return;
-    if (j == params->index)
-        params->new_data->data[i][j] =
-            params->apply_func(params->dataframe->data[i][j]);
-    else
-        params->new_data->data[i][j] = copy_data(params->dataframe->data[i][j],
-            params->dataframe->column_types[j]);
+        return ERROR;
+    for (int j = 0; j < params->dataframe->nb_columns; j++) {
+        if (j == params->index)
+            params->new_data->data[i][j] =
+                params->apply_func(params->dataframe->data[i][j]);
+        else
+            params->new_data->data[i][j] = copy_data(
+                params->dataframe->data[i][j],
+                params->dataframe->column_types[j]);
+        if (!params->new_data->data[i][j])
+            return ERROR;
+    }
+    return SUCCESS;
 }
 
 static dataframe_t *fill_data_loop(apply_t *params)
@@ -74,33 +80,54 @@ static dataframe_t *fill_data_loop(apply_t *params)
             free(params->new_data->data);
             return NULL;
         }
-        for (int j = 0; j < params->dataframe->nb_columns; j++) {
-            fill_column(params, i, j);
+        if (fill_column(params, i) == ERROR) {
+            free(params->new_data->data);
+            return NULL;
         }
     }
     return params->new_data;
+}
+
+static int init_params(apply_t *params, dataframe_t *dataframe,
+    const char *column, void *(*apply_func)(void *value))
+{
+    if (!dataframe || !column || !apply_func || !params) {
+        return ERROR;
+    }
+    params->dataframe = dataframe;
+    params->apply_func = apply_func;
+    params->new_data = df_init_structure(dataframe->separator);
+    if (!params->new_data)
+        return ERROR;
+    params->index = get_index(dataframe, column);
+    if (params->index == -1) {
+        df_free(params->new_data);
+        return ERROR;
+    }
+    return SUCCESS;
 }
 
 dataframe_t *df_apply(dataframe_t *dataframe, const char *column,
     void *(*apply_func)(void *value))
 {
     apply_t *parameters = NULL;
+    dataframe_t *new_dataframe = NULL;
 
     if (!dataframe || !column || !apply_func)
         return NULL;
     parameters = malloc(sizeof(apply_t));
     if (!parameters)
         return NULL;
-    parameters->dataframe = dataframe;
-    parameters->new_data = df_init_structure(dataframe->separator);
-    if (!parameters->new_data)
+    if (init_params(parameters, dataframe, column, apply_func) == ERROR) {
+        free(parameters);
         return NULL;
-    parameters->index = get_index(dataframe, column);
-    if (parameters->index == -1)
+    }
+    if (fill_data_parameters(dataframe, parameters->new_data) == ERROR) {
+        df_free(parameters->new_data);
+        free(parameters);
         return NULL;
-    parameters->apply_func = apply_func;
-    if (fill_data_parameters(dataframe, parameters->new_data) == ERROR)
-        return NULL;
-    parameters->new_data = fill_data_loop(parameters);
-    return parameters->new_data;
+    }
+    new_dataframe = fill_data_loop(parameters);
+    free(parameters);
+    return new_dataframe;
 }
