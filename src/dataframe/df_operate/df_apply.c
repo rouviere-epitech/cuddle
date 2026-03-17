@@ -58,20 +58,20 @@ static dataframe_t *fill_data_loop(apply_t *params)
 dataframe_t *df_apply(dataframe_t *dataframe, const char *column,
     void *(*apply_func)(void *value))
 {
-    apply_t parameters;
+    apply_t *parameters = NULL;
 
     if (!dataframe || !column || !apply_func)
         return NULL;
-    parameters.dataframe = dataframe;
-    parameters.new_data = df_init_structure(dataframe->separator);
-    if (!parameters.new_data)
+    parameters->dataframe = dataframe;
+    parameters->new_data = df_init_structure(dataframe->separator);
+    if (!parameters->new_data)
         return NULL;
-    parameters.index = get_index(dataframe, column);
-    if (parameters.index == -1)
+    parameters->index = get_index(dataframe, column);
+    if (parameters->index == -1)
         return NULL;
-    parameters.apply_func = apply_func;
-    if (fill_data_parameters(dataframe, parameters.new_data) == ERROR)
+    parameters->apply_func = apply_func;
+    if (fill_data_parameters(dataframe, parameters->new_data) == ERROR)
         return NULL;
-    parameters.new_data = fill_data_loop(&parameters);
-    return parameters.new_data;
+    parameters->new_data = fill_data_loop(parameters);
+    return parameters->new_data;
 }
