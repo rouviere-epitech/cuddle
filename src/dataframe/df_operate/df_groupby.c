@@ -11,9 +11,12 @@
 dataframe_t *df_groupby(dataframe_t *dataframe, const char *aggregate_by,
     const char **to_aggregate, void *(*agg_func)(void **values, int nb_values))
 {
-    (void)dataframe;
-    (void)aggregate_by;
-    (void)to_aggregate;
-    (void)agg_func;
-    return NULL;
+    dataframe_t *grouped = NULL;
+
+    if (!dataframe || !aggregate_by || !to_aggregate || !agg_func)
+        return NULL;
+    grouped = df_init_structure(dataframe->separator);
+    if (!grouped)
+        return NULL;
+    return grouped;
 }
