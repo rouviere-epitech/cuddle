@@ -12,7 +12,9 @@ int get_index(dataframe_t *dataframe, const char *column)
 {
     int index = -1;
 
-    for (int i = 0; i < dataframe->nb_columns; i++) {
+    if (!dataframe || !column)
+        return index;
+    for (int i = 0; dataframe->column_names[i]; i++) {
         if (strcmp(dataframe->column_names[i], column) == 0) {
             index = i;
             break;
