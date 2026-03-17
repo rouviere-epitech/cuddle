@@ -11,6 +11,22 @@
 #include <string.h>
 #include <stdlib.h>
 
+static int fill_column_names(dataframe_t *dataframe, dataframe_t *new_data)
+{
+    if (!dataframe || !new_data)
+        return ERROR;
+    for (int i = 0; i < dataframe->nb_columns; i++) {
+        new_data->column_names[i] = strdup(dataframe->column_names[i]);
+        if (!new_data->column_names[i]) {
+            free(new_data->column_types);
+            free(new_data->column_names);
+            return ERROR;
+        }
+        new_data->column_types[i] = dataframe->column_types[i];
+    }
+    return SUCCESS;
+}
+
 static int fill_data_parameters(dataframe_t *dataframe, dataframe_t *new_data)
 {
     if (!dataframe || !new_data)
@@ -18,19 +34,23 @@ static int fill_data_parameters(dataframe_t *dataframe, dataframe_t *new_data)
     new_data->nb_rows = dataframe->nb_rows;
     new_data->nb_columns = dataframe->nb_columns;
     new_data->column_names = malloc(sizeof(char *) * dataframe->nb_columns);
+    if (!new_data->column_names)
+        return ERROR;
     new_data->column_types = malloc(sizeof(column_type_t) *
         dataframe->nb_columns);
-    if (!new_data->column_names || !new_data->column_types)
+    if (!new_data->column_types) {
+        free(new_data->column_names);
         return ERROR;
-    for (int i = 0; i < dataframe->nb_columns; i++) {
-        new_data->column_names[i] = strdup(dataframe->column_names[i]);
-        new_data->column_types[i] = dataframe->column_types[i];
     }
+    if (fill_column_names(dataframe, new_data) == ERROR)
+        return ERROR;
     return SUCCESS;
 }
 
 static void fill_column(apply_t *params, int i, int j)
 {
+    if (!params)
+        return;
     if (j == params->index)
         params->new_data->data[i][j] =
             params->apply_func(params->dataframe->data[i][j]);
@@ -45,9 +65,15 @@ static dataframe_t *fill_data_loop(apply_t *params)
         return NULL;
     params->new_data->data = malloc(sizeof(void **) *
         params->dataframe->nb_rows);
+    if (!params->new_data->data)
+        return NULL;
     for (int i = 0; i < params->dataframe->nb_rows; i++) {
         params->new_data->data[i] = malloc(sizeof(void *) *
             params->dataframe->nb_columns);
+        if (!params->new_data->data[i]) {
+            free(params->new_data->data);
+            return NULL;
+        }
         for (int j = 0; j < params->dataframe->nb_columns; j++) {
             fill_column(params, i, j);
         }
@@ -58,20 +84,23 @@ static dataframe_t *fill_data_loop(apply_t *params)
 dataframe_t *df_apply(dataframe_t *dataframe, const char *column,
     void *(*apply_func)(void *value))
 {
-    apply_t parameters;
+    apply_t *parameters = NULL;
 
     if (!dataframe || !column || !apply_func)
         return NULL;
-    parameters.dataframe = dataframe;
-    parameters.new_data = df_init_structure(dataframe->separator);
-    if (!parameters.new_data)
+    parameters = malloc(sizeof(apply_t));
+    if (!parameters)
         return NULL;
-    parameters.index = get_index(dataframe, column);
-    if (parameters.index == -1)
+    parameters->dataframe = dataframe;
+    parameters->new_data = df_init_structure(dataframe->separator);
+    if (!parameters->new_data)
         return NULL;
-    parameters.apply_func = apply_func;
-    if (fill_data_parameters(dataframe, parameters.new_data) == ERROR)
+    parameters->index = get_index(dataframe, column);
+    if (parameters->index == -1)
         return NULL;
-    parameters.new_data = fill_data_loop(&parameters);
-    return parameters.new_data;
+    parameters->apply_func = apply_func;
+    if (fill_data_parameters(dataframe, parameters->new_data) == ERROR)
+        return NULL;
+    parameters->new_data = fill_data_loop(parameters);
+    return parameters->new_data;
 }
