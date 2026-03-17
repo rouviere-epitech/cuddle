@@ -20,10 +20,18 @@ typedef struct sort_context_t {
     bool (*sort_func)(void *, void *);
 } sort_context_t;
 
+typedef struct apply_t {
+    dataframe_t *dataframe;
+    dataframe_t *new_data;
+    int index;
+    void *(*apply_func)(void *value);
+} apply_t;
+
 void df_quicksort_internal(int low, int high, sort_context_t *context);
 int copy_columns_internal(dataframe_t *new_df, dataframe_t *df,
     sort_context_t *ctx);
 dataframe_t *df_copy_sorted_internal(dataframe_t *df, sort_context_t *ctx);
 void *copy_value(void *src, column_type_t type);
 
+int get_index(dataframe_t *dataframe, const char *column);
 #endif /* !UTILS_H_ */
