@@ -6,13 +6,72 @@
 */
 
 #include "dataframe.h"
+#include "utils/utils.h"
 #include <stddef.h>
+#include <string.h>
+#include <stdlib.h>
+
+static int fill_data_parameters(dataframe_t *dataframe, dataframe_t *new_data)
+{
+    if (!dataframe || !new_data)
+        return ERROR;
+    new_data->nb_rows = dataframe->nb_rows;
+    new_data->nb_columns = dataframe->nb_columns;
+    new_data->column_names = malloc(sizeof(char *) * dataframe->nb_columns);
+    new_data->column_types = malloc(sizeof(column_type_t) *
+        dataframe->nb_columns);
+    if (!new_data->column_names || !new_data->column_types)
+        return ERROR;
+    for (int i = 0; i < dataframe->nb_columns; i++) {
+        new_data->column_names[i] = strdup(dataframe->column_names[i]);
+        new_data->column_types[i] = dataframe->column_types[i];
+    }
+    return SUCCESS;
+}
+
+static void fill_column(apply_t *params, int i, int j)
+{
+    if (j == params->index)
+        params->new_data->data[i][j] =
+            params->apply_func(params->dataframe->data[i][j]);
+    else
+        params->new_data->data[i][j] = copy_data(params->dataframe->data[i][j],
+            params->dataframe->column_types[j]);
+}
+
+static dataframe_t *fill_data_loop(apply_t *params)
+{
+    if (!params->dataframe || !params->new_data)
+        return NULL;
+    params->new_data->data = malloc(sizeof(void **) *
+        params->dataframe->nb_rows);
+    for (int i = 0; i < params->dataframe->nb_rows; i++) {
+        params->new_data->data[i] = malloc(sizeof(void *) *
+            params->dataframe->nb_columns);
+        for (int j = 0; j < params->dataframe->nb_columns; j++) {
+            fill_column(params, i, j);
+        }
+    }
+    return params->new_data;
+}
 
 dataframe_t *df_apply(dataframe_t *dataframe, const char *column,
     void *(*apply_func)(void *value))
 {
-    (void)dataframe;
-    (void)column;
-    (void)apply_func;
-    return NULL;
+    apply_t parameters;
+
+    if (!dataframe || !column || !apply_func)
+        return NULL;
+    parameters.dataframe = dataframe;
+    parameters.new_data = df_init_structure(dataframe->separator);
+    if (!parameters.new_data)
+        return NULL;
+    parameters.index = get_index(dataframe, column);
+    if (parameters.index == -1)
+        return NULL;
+    parameters.apply_func = apply_func;
+    if (fill_data_parameters(dataframe, parameters.new_data) == ERROR)
+        return NULL;
+    parameters.new_data = fill_data_loop(&parameters);
+    return parameters.new_data;
 }
