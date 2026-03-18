@@ -7,6 +7,7 @@
 
 CC = epiclang
 CFLAGS = -Iinclude -W -Wall -Wextra
+LDLIBS = -lm
 AR = ar rcs
 RM = rm -f
 
@@ -37,13 +38,13 @@ fclean: clean
 re: fclean all
 
 $(TESTS_BIN): $(SRC) $(TESTS_SRCS)
-	$(CC) -o $@ $^ $(TESTS_CFLAGS) $(CFLAGS)
+	$(CC) -o $@ $^ $(TESTS_CFLAGS) $(CFLAGS) $(LDLIBS)
 
 tests_run: $(TESTS_BIN)
 	./$(TESTS_BIN)
 
 test: re
-	epiclang tests/main.c -o cuddle libcuddle.a -Iinclude
+	epiclang tests/main.c -o cuddle libcuddle.a -Iinclude $(LDLIBS)
 	./cuddle
 
 .PHONY: all clean fclean re
