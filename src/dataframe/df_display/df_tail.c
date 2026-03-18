@@ -67,8 +67,10 @@ store_data(int rows_to_copy, dataframe_t *new_df, dataframe_t *dataframe)
         malloc(sizeof(column_type_t) * dataframe->nb_columns);
 }
 
-static void second_store_data(int rows_to_copy, dataframe_t *new_df,
-    dataframe_t *dataframe, int start)
+static void second_store_data(int rows_to_copy,
+    dataframe_t *new_df,
+    dataframe_t *dataframe,
+    int start)
 {
     for (int i = 0; i < rows_to_copy; i++) {
         new_df->data[i] = malloc(sizeof(void *) * dataframe->nb_columns);

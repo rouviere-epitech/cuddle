@@ -9,14 +9,7 @@
     #define DATAFRAME_H_
     #include <stdbool.h>
 
-typedef enum {
-    BOOL,
-    INT,
-    UINT,
-    FLOAT,
-    STRING,
-    UNDEFINED
-} column_type_t;
+typedef enum { BOOL, INT, UINT, FLOAT, STRING, UNDEFINED } column_type_t;
 
 typedef struct dataframe_s {
     int nb_rows;
@@ -32,6 +25,32 @@ typedef struct dataframe_shape_s {
     int nb_columns;
 } dataframe_shape_t;
 
+int is_type(column_type_t type);
+int count(dataframe_t *dataframe, int column_index);
+int min_int(dataframe_t *dataframe, int column_index);
+int max_int(dataframe_t *dataframe, int column_index);
+int sum_int(dataframe_t *dataframe, int column_index);
+double mean_int(dataframe_t *dataframe, int column_index);
+double std_int(dataframe_t *dataframe, int column_index);
+double
+get_first_value_float(dataframe_t *dataframe, int column_index, int *found);
+int get_first_value_int(dataframe_t *dataframe, int column_index, int *found);
+unsigned int
+get_first_value_uint(dataframe_t *dataframe, int column_index, int *found);
+unsigned int
+get_first_value_uint(dataframe_t *dataframe, int column_index, int *found);
+unsigned int min_uint(dataframe_t *dataframe, int column_index);
+unsigned int max_uint(dataframe_t *dataframe, int column_index);
+unsigned int sum_uint(dataframe_t *dataframe, int column_index);
+double mean_uint(dataframe_t *dataframe, int column_index);
+double std_uint(dataframe_t *dataframe, int column_index);
+double
+get_first_value_float(dataframe_t *dataframe, int column_index, int *found);
+double min_float(dataframe_t *dataframe, int column_index);
+double max_float(dataframe_t *dataframe, int column_index);
+double sum_float(dataframe_t *dataframe, int column_index);
+double mean_float(dataframe_t *dataframe, int column_index);
+double std_float(dataframe_t *dataframe, int column_index);
 
 int df_display(dataframe_t *df);
 void df_info(dataframe_t *dataframe);
@@ -57,13 +76,17 @@ void **df_get_unique_values(dataframe_t *dataframe, const char *column);
 int df_write_csv(dataframe_t *dataframe, const char *filename);
 dataframe_t *df_tail(dataframe_t *dataframe, int nb_rows);
 void df_describe(dataframe_t *dataframe);
-dataframe_t *df_filter(dataframe_t *dataframe, const char *column,
+dataframe_t *df_filter(dataframe_t *dataframe,
+    const char *column,
     bool (*filter_func)(void *value));
-dataframe_t *df_groupby(dataframe_t *dataframe, const char *aggregate_by,
-    const char **to_aggregate, void *(*agg_func)(void **values, int nb_values));
-dataframe_t *df_apply(dataframe_t *dataframe, const char *column,
+dataframe_t *df_groupby(dataframe_t *dataframe,
+    const char *aggregate_by,
+    const char **to_aggregate,
+    void *(*agg_func)(void **values, int nb_values));
+dataframe_t *df_apply(dataframe_t *dataframe,
+    const char *column,
     void *(*apply_func)(void *value));
-dataframe_t *df_to_type(dataframe_t *dataframe, const char *column,
-    column_type_t downcast);
+dataframe_t *
+df_to_type(dataframe_t *dataframe, const char *column, column_type_t downcast);
 
 #endif /* !DATAFRAME_H_ */
