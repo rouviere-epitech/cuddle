@@ -27,6 +27,15 @@ typedef struct apply_t {
     void *(*apply_func)(void *value);
 } apply_t;
 
+typedef struct describe_stats_s {
+    bool has_data;
+    int count;
+    double mean;
+    double std;
+    double min;
+    double max;
+} describe_stats_t;
+
 void df_quicksort_internal(int low, int high, sort_context_t *context);
 int copy_columns_internal(dataframe_t *new_df, dataframe_t *df,
     sort_context_t *ctx);

@@ -21,103 +21,121 @@ static bool df_is_numeric_column(dataframe_t *df, int column)
     return type == INT || type == UINT || type == FLOAT;
 }
 
-static double describe_get_value(dataframe_t *df, int row, int column)
+static bool describe_load_value(column_type_t type, void *cell, double *value)
 {
-    column_type_t type;
-
-    if (!df || row < 0 || row >= df->nb_rows || column < 0
-        || column >= df->nb_columns)
-        return 0;
-    type = df->column_types[column];
-    if (type == INT)
-        return *(int *)df->data[row][column];
-    if (type == UINT)
-        return *(unsigned int *)df->data[row][column];
-    if (type == FLOAT)
-        return *(double *)df->data[row][column];
-    return 0;
+    if (!cell || !value)
+        return false;
+    switch (type) {
+        case INT:
+            *value = *(int *)cell;
+            break;
+        case UINT:
+            *value = *(unsigned int *)cell;
+            break;
+        case FLOAT:
+            *value = *(double *)cell;
+            break;
+        default:
+            return false;
+    }
+    return true;
 }
 
-static double df_get_mean(dataframe_t *df, int column)
+static bool describe_get_numeric_value(dataframe_t *df, int row,
+    int column, double *value)
 {
-    double sum = 0;
-    int row;
+    void *cell = NULL;
 
-    if (!df_is_numeric_column(df, column) || df->nb_rows == 0)
-        return 0;
-    for (row = 0; row < df->nb_rows; row++)
-        sum += describe_get_value(df, row, column);
-    return sum / df->nb_rows;
+    if (!df || !value || row < 0 || row >= df->nb_rows || column < 0
+        || column >= df->nb_columns || !df_is_numeric_column(df, column))
+        return false;
+    cell = df->data[row][column];
+    return describe_load_value(df->column_types[column], cell, value);
 }
 
-static double df_get_std(dataframe_t *df, int column)
+static void describe_reset_stats(describe_stats_t *stats)
 {
-    double mean = df_get_mean(df, column);
-    double sum = 0;
-    double diff;
-    int row;
+    stats->has_data = false;
+    stats->count = 0;
+    stats->mean = 0;
+    stats->std = 0;
+    stats->min = 0;
+    stats->max = 0;
+}
 
-    if (!df_is_numeric_column(df, column) || df->nb_rows == 0)
-        return 0;
+static void describe_update_bounds(describe_stats_t *stats, double value)
+{
+    if (!stats->has_data) {
+        stats->min = value;
+        stats->max = value;
+        stats->has_data = true;
+        return;
+    }
+    if (value < stats->min)
+        stats->min = value;
+    if (value > stats->max)
+        stats->max = value;
+}
+
+static void describe_finalize_stats(describe_stats_t *stats, double sum,
+    double sum_sq)
+{
+    double variance = 0;
+
+    if (!stats->has_data || stats->count == 0)
+        return;
+    stats->mean = sum / stats->count;
+    if (stats->count == 1)
+        return;
+    variance = (sum_sq / stats->count) - (stats->mean * stats->mean);
+    if (variance < 0)
+        variance = 0;
+    stats->std = sqrt(variance);
+}
+
+static void describe_compute_stats(dataframe_t *df, int column,
+    describe_stats_t *stats)
+{
+    double sum = 0;
+    double sum_sq = 0;
+    double value = 0;
+    int row = 0;
+
+    describe_reset_stats(stats);
+    if (!df_is_numeric_column(df, column))
+        return;
     for (row = 0; row < df->nb_rows; row++) {
-        diff = describe_get_value(df, row, column) - mean;
-        sum += diff * diff;
+        if (!describe_get_numeric_value(df, row, column, &value))
+            continue;
+        describe_update_bounds(stats, value);
+        stats->count++;
+        sum += value;
+        sum_sq += value * value;
     }
-    return sqrt(sum / df->nb_rows);
-}
-
-static double df_get_min(dataframe_t *df, int column)
-{
-    double min;
-    double value;
-    int row;
-
-    if (!df_is_numeric_column(df, column) || df->nb_rows == 0)
-        return 0;
-    min = describe_get_value(df, 0, column);
-    for (row = 1; row < df->nb_rows; row++) {
-        value = describe_get_value(df, row, column);
-        if (value < min)
-            min = value;
-    }
-    return min;
-}
-
-static double df_get_max(dataframe_t *df, int column)
-{
-    double max;
-    double value;
-    int row;
-
-    if (!df_is_numeric_column(df, column) || df->nb_rows == 0)
-        return 0;
-    max = describe_get_value(df, 0, column);
-    for (row = 1; row < df->nb_rows; row++) {
-        value = describe_get_value(df, row, column);
-        if (value > max)
-            max = value;
-    }
-    return max;
+    describe_finalize_stats(stats, sum, sum_sq);
 }
 
 static void df_print_cell_data(dataframe_t *df, int column)
 {
-    if (!df_is_numeric_column(df, column))
+    describe_stats_t stats;
+
+    if (!df)
+        return;
+    describe_compute_stats(df, column, &stats);
+    if (!stats.has_data)
         return;
     printf("Column: %s\n", df->column_names[column]);
-    printf("Count: %d\n", df->nb_rows);
-    printf("Mean: %.2f\n", df_get_mean(df, column));
-    printf("Std: %.2f\n", df_get_std(df, column));
-    printf("Min: %.2f\n", df_get_min(df, column));
-    printf("Max: %.2f\n", df_get_max(df, column));
+    printf("Count: %d\n", stats.count);
+    printf("Mean: %.2f\n", stats.mean);
+    printf("Std: %.2f\n", stats.std);
+    printf("Min: %.2f\n", stats.min);
+    printf("Max: %.2f\n", stats.max);
 }
 
 void df_describe(dataframe_t *df)
 {
-    int column;
-
     if (!df)
         return;
-    for (column = 0; column < df->nb_columns; column++)
+    for (int column = 0; column < df->nb_columns; column++)
         df_print_cell_data(df, column);
 }
