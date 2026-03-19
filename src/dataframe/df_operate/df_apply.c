@@ -135,8 +135,11 @@ static void destroy_params(apply_t *params, bool keep_data)
 static apply_t *create_parameters(dataframe_t *dataframe, const char *column,
     void *(*apply_func)(void *value))
 {
-    apply_t *params = calloc(1, sizeof(apply_t));
+    apply_t *params = NULL;
 
+    if (!dataframe || !column || !apply_func)
+        return NULL;
+    params = calloc(1, sizeof(apply_t));
     if (!params)
         return NULL;
     if (init_params(params, dataframe, column, apply_func) == ERROR) {

@@ -8,13 +8,17 @@
 #include <stdbool.h>
 #include "dataframe.h"
 #include "utils/utils.h"
+#include <stdlib.h>
 
 static bool should_move_left(sort_context_t *ctx, int pivot_idx, int curr_idx)
 {
-    void *pivot = ctx->dataframe->data[ctx->indices[pivot_idx]][ctx->col_index];
-    void *current =
-        ctx->dataframe->data[ctx->indices[curr_idx]][ctx->col_index];
+    void *pivot = NULL;
+    void *current = NULL;
 
+    if (!ctx || !ctx->dataframe || !ctx->sort_func)
+        return false;
+    pivot = ctx->dataframe->data[ctx->indices[pivot_idx]][ctx->col_index];
+    current = ctx->dataframe->data[ctx->indices[curr_idx]][ctx->col_index];
     if (!pivot && !current)
         return false;
     if (!pivot)
