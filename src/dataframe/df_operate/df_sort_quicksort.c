@@ -35,8 +35,6 @@ static int partition(int *indices, int low, int high, sort_context_t *ctx)
     int tmp = indices[pivot];
     int j;
 
-    if (!ctx || !ctx->dataframe || !ctx->sort_func)
-        return low;
     indices[pivot] = indices[high];
     indices[high] = tmp;
     for (j = low; j < high; j++) {
