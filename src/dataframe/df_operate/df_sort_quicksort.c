@@ -35,6 +35,8 @@ static int partition(int *indices, int low, int high, sort_context_t *ctx)
     int tmp = indices[pivot];
     int j;
 
+    if (!ctx || !ctx->dataframe || !ctx->sort_func)
+        return low;
     indices[pivot] = indices[high];
     indices[high] = tmp;
     for (j = low; j < high; j++) {
@@ -55,6 +57,8 @@ void df_quicksort_internal(int low, int high, sort_context_t *context)
 {
     int pi = 0;
 
+    if (!context || !context->dataframe || !context->sort_func)
+        return;
     if (low < high) {
         pi = partition(context->indices, low, high, context);
         df_quicksort_internal(low, pi - 1, context);
