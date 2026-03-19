@@ -9,6 +9,21 @@
 #include "dataframe.h"
 #include "utils/utils.h"
 
+static bool should_move_left(sort_context_t *ctx, int pivot_idx, int curr_idx)
+{
+    void *pivot = ctx->dataframe->data[ctx->indices[pivot_idx]][ctx->col_index];
+    void *current =
+        ctx->dataframe->data[ctx->indices[curr_idx]][ctx->col_index];
+
+    if (!pivot && !current)
+        return false;
+    if (!pivot)
+        return true;
+    if (!current)
+        return false;
+    return ctx->sort_func(pivot, current);
+}
+
 static int partition(int *indices, int low, int high, sort_context_t *ctx)
 {
     int pivot = low + (high - low) / 2;
@@ -19,8 +34,7 @@ static int partition(int *indices, int low, int high, sort_context_t *ctx)
     indices[pivot] = indices[high];
     indices[high] = tmp;
     for (j = low; j < high; j++) {
-        if (ctx->sort_func(ctx->dataframe->data[indices[j]][ctx->col_index],
-                ctx->dataframe->data[indices[high]][ctx->col_index])) {
+        if (should_move_left(ctx, high, j)) {
             i++;
             tmp = indices[i];
             indices[i] = indices[j];
