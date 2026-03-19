@@ -38,7 +38,7 @@ static int partition(int *indices, int low, int high, sort_context_t *ctx)
     indices[pivot] = indices[high];
     indices[high] = tmp;
     for (j = low; j < high; j++) {
-        if (should_move_left(ctx, high, j)) {
+        if (ctx && should_move_left(ctx, high, j)) {
             i++;
             tmp = indices[i];
             indices[i] = indices[j];
