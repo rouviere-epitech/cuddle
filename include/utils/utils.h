@@ -27,6 +27,13 @@ typedef struct apply_t {
     void *(*apply_func)(void *value);
 } apply_t;
 
+typedef struct to_type_t {
+    dataframe_t *dataframe;
+    dataframe_t *new_data;
+    int index;
+    column_type_t downcast;
+} to_type_t;
+
 typedef struct describe_stats_s {
     bool has_data;
     int count;
@@ -43,4 +50,9 @@ dataframe_t *df_copy_sorted_internal(dataframe_t *df, sort_context_t *ctx);
 void *copy_value(void *src, column_type_t type);
 
 int get_index(dataframe_t *dataframe, const char *column);
+
+int is_bool_str(const char *s);
+int is_int_str(const char *s);
+int is_float_str(const char *s);
+int is_uint_str(const char *s);
 #endif /* !UTILS_H_ */
