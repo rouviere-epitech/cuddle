@@ -11,12 +11,12 @@
 #include <stdlib.h>
 #include <limits.h>
 
-static int is_bool_str(const char *s)
+int is_bool_str(const char *s)
 {
     return (strcasecmp(s, "true") == 0 || strcasecmp(s, "false") == 0);
 }
 
-static int is_uint_str(const char *s)
+int is_uint_str(const char *s)
 {
     if (!s || *s == '\0')
         return 0;
@@ -27,7 +27,7 @@ static int is_uint_str(const char *s)
     return 1;
 }
 
-static int is_int_str(const char *s)
+int is_int_str(const char *s)
 {
     if (!s || *s == '\0')
         return 0;
@@ -38,7 +38,7 @@ static int is_int_str(const char *s)
     return is_uint_str(s);
 }
 
-static int is_float_str(const char *s)
+int is_float_str(const char *s)
 {
     int dot = 0;
     int digits = 0;
