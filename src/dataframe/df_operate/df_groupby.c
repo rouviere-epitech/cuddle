@@ -146,6 +146,8 @@ static void *aggregate_column(groupby_context_t *ctx, void *group_value,
 
 static int fill_grouped_row(groupby_context_t *ctx, int row)
 {
+    if (!ctx || !ctx->grouped || row < 0 || row >= ctx->grouped->nb_rows)
+        return ERROR;
     ctx->grouped->data[row] = calloc(ctx->grouped->nb_columns,
         sizeof(void *));
     if (!ctx->grouped->data[row])
@@ -163,6 +165,8 @@ static int fill_grouped_row(groupby_context_t *ctx, int row)
 
 static int fill_grouped_rows(groupby_context_t *ctx)
 {
+    if (!ctx || !ctx->grouped)
+        return ERROR;
     if (ctx->grouped->nb_rows == 0)
         return SUCCESS;
     ctx->grouped->data = calloc(ctx->grouped->nb_rows, sizeof(void **));

@@ -118,8 +118,10 @@ static int prepare_params(to_type_t *params, dataframe_t *dataframe,
 dataframe_t *df_to_type(dataframe_t *dataframe, const char *column,
     column_type_t downcast)
 {
-    to_type_t params = {0};
+    to_type_t params;
 
+    if (dataframe == NULL || column == NULL)
+        return NULL;
     if (prepare_params(&params, dataframe, column, downcast) == ERROR)
         return NULL;
     if (init_metadata(&params) == ERROR) {
