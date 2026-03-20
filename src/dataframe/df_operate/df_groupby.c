@@ -43,6 +43,8 @@ static int count_null_terminated(const void *const *array)
 
 static void cleanup_context(groupby_context_t *ctx, int keep_grouped)
 {
+    if (!ctx)
+        return;
     if (ctx->value_indexes) {
         free(ctx->value_indexes);
         ctx->value_indexes = NULL;
@@ -86,6 +88,8 @@ static int setup_unique_values(groupby_context_t *ctx)
 {
     const void *const *values = NULL;
 
+    if (!ctx || !ctx->frame || !ctx->aggregate_by)
+        return ERROR;
     ctx->grouped = df_init_structure(ctx->frame->separator);
     if (!ctx->grouped)
         return ERROR;

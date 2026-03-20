@@ -24,6 +24,8 @@ static int check_values(dataframe_t *dataframe, int index,
 
 static int alloc_metadata_buffers(to_type_t *params, int cols)
 {
+    if (!params || !params->new_data)
+        return ERROR;
     params->new_data->column_names = calloc(cols + 1, sizeof(char *));
     if (!params->new_data->column_names)
         return ERROR;

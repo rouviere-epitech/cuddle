@@ -70,6 +70,8 @@ void *df_convert_uint(void *value, column_type_t type)
     unsigned long long tmp = 0;
     unsigned int *result = NULL;
 
+    if (!value)
+        return NULL;
     if (type == UINT)
         return copy_data(value, UINT);
     if (uint_from_value(value, type, &tmp) == ERROR)
