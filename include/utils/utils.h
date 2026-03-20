@@ -69,15 +69,4 @@ int is_int_str(const char *s);
 int is_float_str(const char *s);
 int is_uint_str(const char *s);
 
-int df_is_numeric_string(const char *value);
-int df_can_convert_value(void *value, column_type_t type,
-    column_type_t downcast);
-void *df_convert_bool(void *value, column_type_t type);
-void *df_convert_int(void *value, column_type_t type);
-void *df_convert_uint(void *value, column_type_t type);
-void *df_convert_float(void *value, column_type_t type);
-void *df_convert_string(void *value, column_type_t type);
-void *df_convert_value(void *value, column_type_t type,
-    column_type_t downcast);
-
 #endif /* !UTILS_H_ */
